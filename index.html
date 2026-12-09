@@ -208,19 +208,26 @@
 
     @media (min-width: 768px) {
       .layout-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1.35fr 0.85fr;
       }
-      .col-codes {
+      .col-composer {
         grid-column: 1 / -1;
       }
     }
 
-    @media (min-width: 1160px) {
-      .layout-grid {
-        grid-template-columns: 1.08fr 1.12fr 0.8fr;
+    .composer-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .composer-split {
+        grid-template-columns: 1fr 1.15fr;
       }
-      .col-codes {
-        grid-column: auto;
+      .composer-split .script-panel {
+        margin-top: 0;
       }
     }
 
@@ -1070,148 +1077,8 @@
         </p>
       </section>
 
-      <!-- COLUMN 2: Call Sign & QSO Script Composer -->
-      <section class="card" aria-labelledby="composer-heading">
-        <div class="card-header">
-          <div>
-            <h2 class="card-title" id="composer-heading">
-              <span class="step-badge">3</span>
-              เรียงข้อความภาษาวิทยุสมัครเล่น (QSO Script)
-            </h2>
-            <p class="card-subtitle">เลือกหัวข้อ รูปแบบประโยค และกรอกรายละเอียดเพื่อสร้างบทพูดพร้อมคำอ่านภาษาไทย</p>
-          </div>
-        </div>
-
-        <div class="cat-pills" id="catPills" role="tablist" aria-label="หมวดหมู่ประโยคภาษาวิทยุ">
-          <button type="button" class="cat-pill active" data-cat="join_test">ขอติดต่อ / ร่วมทดสอบสัญญาณ</button>
-          <button type="button" class="cat-pill" data-cat="report">รายงานผล / QTH &amp; ระดับสัญญาณ</button>
-          <button type="button" class="cat-pill" data-cat="reply">โต้ตอบ / ถาม-ตอบ</button>
-          <button type="button" class="cat-pill" data-cat="cq">เรียกขานทั่วไป (CQ)</button>
-          <button type="button" class="cat-pill" data-cat="clear">จบการสนทนา (QRU 73)</button>
-        </div>
-
-        <div class="form-grid form-grid-2">
-          <div class="field" style="grid-column: 1 / -1;">
-            <label for="templateSelect">เลือกรูปแบบประโยค</label>
-            <select id="templateSelect" class="select"></select>
-          </div>
-
-          <div class="field">
-            <label for="myCallInput">นามเรียกขานของคุณ (ผู้เรียก)</label>
-            <input
-              type="text"
-              id="myCallInput"
-              class="input input-mono"
-              value="HS6VSB"
-              placeholder="เช่น HS6VSB"
-              maxlength="12"
-            />
-          </div>
-
-          <div class="field">
-            <label for="targetCallInput">นามเรียกขานปลายทาง / เน็ตคอนโทรล</label>
-            <input
-              type="text"
-              id="targetCallInput"
-              class="input input-mono"
-              value="HS1AB"
-              placeholder="เช่น HS1AB (เว้นว่างได้ถ้าเรียก CQ)"
-              maxlength="12"
-            />
-          </div>
-
-          <div class="field">
-            <label for="selectedFreqInput">ความถี่ที่ใช้งาน (MHz)</label>
-            <input
-              type="text"
-              id="selectedFreqInput"
-              class="input input-mono"
-              value="144.9000 MHz"
-              placeholder="เช่น 144.9000 MHz"
-            />
-          </div>
-
-          <div class="field">
-            <label for="qthInput">QTH (ตำแหน่ง / สถานที่ปัจจุบัน)</label>
-            <input
-              type="text"
-              id="qthInput"
-              class="input"
-              value="เขตจตุจักร กทม."
-              placeholder="เช่น อ.เมือง นครสวรรค์ หรือ กทม."
-            />
-          </div>
-
-          <div class="field" style="grid-column: 1 / -1;">
-            <label for="signalLevelSelect">ระดับสัญญาณที่รับได้ (ว.16 / RST)</label>
-            <select id="signalLevelSelect" class="select">
-              <option value="ระดับ 5 (ว.16-5 ชัดเจนดีมาก / 59)">ระดับ 5 — ว.16-5 ชัดเจนดีมาก (59)</option>
-              <option value="ระดับ 4 (ว.16-4 ชัดเจนดี / 57)">ระดับ 4 — ว.16-4 ชัดเจนดี (57)</option>
-              <option value="ระดับ 3 (ว.16-3 พอรับได้ มีสัญญาณรบกวนเล็กน้อย / 45)">ระดับ 3 — ว.16-3 พอรับได้ มีสัญญาณรบกวน (45)</option>
-              <option value="ระดับ 2 (ว.16-2 สัญญาณอ่อน ขาดเป็นช่วงๆ / 33)">ระดับ 2 — ว.16-2 สัญญาณอ่อน ขาดเป็นช่วงๆ (33)</option>
-              <option value="ระดับ 1 (ว.16-1 รับไม่ได้ / สัญญาณขาดหาย)">ระดับ 1 — ว.16-1 รับไม่ได้ / สัญญาณขาดหาย</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="toggle-row" style="margin-top: 12px;">
-          <label class="check-label">
-            <input type="radio" name="politeWord" value="ครับ" checked />
-            ลงท้าย "ครับ"
-          </label>
-          <label class="check-label">
-            <input type="radio" name="politeWord" value="ค่ะ" />
-            ลงท้าย "ค่ะ"
-          </label>
-          <label class="check-label">
-            <input type="checkbox" id="includeVCode" checked />
-            แทรกรหัส ว. (เช่น ว.16, ว.2, ว.61)
-          </label>
-        </div>
-
-        <div class="script-panel" aria-live="polite">
-          <div class="script-panel-head">
-            <div class="script-meta">
-              <span id="scriptMetaFreq">144.9000 MHz</span>
-              <span>•</span>
-              <span id="scriptMetaRoute">HS6VSB → HS1AB</span>
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-              <button type="button" class="btn btn-sm copy-btn" id="speakScriptBtn" title="ฟังเสียงอ่านตัวอย่างภาษาไทย">
-                🔊 ฟังเสียง
-              </button>
-              <button type="button" class="btn btn-sm copy-btn" id="saveLogBtn" title="บันทึกการติดต่อนี้ลงสมุด Logbook">
-                📝 บันทึก Log
-              </button>
-              <button type="button" class="btn btn-sm copy-btn" id="copyScriptBtn">
-                คัดลอกคำพูด
-              </button>
-            </div>
-          </div>
-
-          <div class="script-box" id="primaryScriptBox"></div>
-
-          <div class="script-sub">
-            <div class="script-sub-item">
-              <div class="script-sub-label">คำอ่านออกเสียงภาษาไทย (อ่านตามนี้ได้เลย)</div>
-              <div class="thai-read-box" id="thaiReadBox"></div>
-            </div>
-
-            <div class="script-sub-item">
-              <div class="script-sub-label">การอ่านออกเสียงนามเรียกขานแบบ NATO Phonetic</div>
-              <div class="phonetic-text" id="phoneticBox"></div>
-            </div>
-
-            <div class="script-sub-item">
-              <div class="script-sub-label">ประโยคโต้ตอบ / ขั้นตอนถัดไป (QSO Follow-up)</div>
-              <div id="followupBox" style="color: #e2e8f0; line-height: 1.55;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- COLUMN 3: Code Reference & QSO Logbook (beside Script Composer on Desktop) -->
-      <section class="card col-codes" aria-labelledby="codes-heading">
+      <!-- COLUMN 2: Code Reference & QSO Logbook (beside Frequency Table) -->
+      <section class="card" aria-labelledby="codes-heading">
         <div class="card-header">
           <div>
             <h2 class="card-title" id="codes-heading">
@@ -1232,7 +1099,7 @@
             <button type="button" class="code-tab active" data-codetab="qcode">Q-Code วิทยุสมัครเล่น</button>
             <button type="button" class="code-tab" data-codetab="vcode">รหัส ว. (ราชการ / อาสา)</button>
           </div>
-          <div class="code-grid" id="codeGrid"></div>
+          <div class="code-grid" id="codeGrid" style="max-height: 440px;"></div>
         </div>
 
         <div id="col3LogView" class="hidden">
@@ -1241,6 +1108,150 @@
             <button type="button" class="btn btn-secondary btn-sm" id="clearLogBtn" title="ล้างบันทึกทั้งหมด">ล้าง</button>
           </div>
           <div class="log-list" id="logList"></div>
+        </div>
+      </section>
+
+      <!-- BOTTOM FULL-WIDTH HORIZONTAL: Call Sign & QSO Script Composer -->
+      <section class="card col-composer" aria-labelledby="composer-heading">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="composer-heading">
+              <span class="step-badge">3</span>
+              เรียงข้อความภาษาวิทยุสมัครเล่น (QSO Script)
+            </h2>
+            <p class="card-subtitle">เลือกหัวข้อ รูปแบบประโยค และกรอกรายละเอียดเพื่อสร้างบทพูดพร้อมคำอ่านภาษาไทย</p>
+          </div>
+        </div>
+
+        <div class="cat-pills" id="catPills" role="tablist" aria-label="หมวดหมู่ประโยคภาษาวิทยุ">
+          <button type="button" class="cat-pill active" data-cat="join_test">ขอติดต่อ / ร่วมทดสอบสัญญาณ</button>
+          <button type="button" class="cat-pill" data-cat="report">รายงานผล / QTH &amp; ระดับสัญญาณ</button>
+          <button type="button" class="cat-pill" data-cat="reply">โต้ตอบ / ถาม-ตอบ</button>
+          <button type="button" class="cat-pill" data-cat="cq">เรียกขานทั่วไป (CQ)</button>
+          <button type="button" class="cat-pill" data-cat="clear">จบการสนทนา (QRU 73)</button>
+        </div>
+
+        <div class="composer-split">
+          <div>
+            <div class="form-grid form-grid-2">
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="templateSelect">เลือกรูปแบบประโยค</label>
+                <select id="templateSelect" class="select"></select>
+              </div>
+
+              <div class="field">
+                <label for="myCallInput">นามเรียกขานของคุณ (ผู้เรียก)</label>
+                <input
+                  type="text"
+                  id="myCallInput"
+                  class="input input-mono"
+                  value="HS6VSB"
+                  placeholder="เช่น HS6VSB"
+                  maxlength="12"
+                />
+              </div>
+
+              <div class="field">
+                <label for="targetCallInput">นามเรียกขานปลายทาง / เน็ตคอนโทรล</label>
+                <input
+                  type="text"
+                  id="targetCallInput"
+                  class="input input-mono"
+                  value="HS1AB"
+                  placeholder="เช่น HS1AB (เว้นว่างได้ถ้าเรียก CQ)"
+                  maxlength="12"
+                />
+              </div>
+
+              <div class="field">
+                <label for="selectedFreqInput">ความถี่ที่ใช้งาน (MHz)</label>
+                <input
+                  type="text"
+                  id="selectedFreqInput"
+                  class="input input-mono"
+                  value="144.9000 MHz"
+                  placeholder="เช่น 144.9000 MHz"
+                />
+              </div>
+
+              <div class="field">
+                <label for="qthInput">QTH (ตำแหน่ง / สถานที่ปัจจุบัน)</label>
+                <input
+                  type="text"
+                  id="qthInput"
+                  class="input"
+                  value="เขตจตุจักร กทม."
+                  placeholder="เช่น อ.เมือง นครสวรรค์ หรือ กทม."
+                />
+              </div>
+
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="signalLevelSelect">ระดับสัญญาณที่รับได้ (ว.16 / RST)</label>
+                <select id="signalLevelSelect" class="select">
+                  <option value="ระดับ 5 (ว.16-5 ชัดเจนดีมาก / 59)">ระดับ 5 — ว.16-5 ชัดเจนดีมาก (59)</option>
+                  <option value="ระดับ 4 (ว.16-4 ชัดเจนดี / 57)">ระดับ 4 — ว.16-4 ชัดเจนดี (57)</option>
+                  <option value="ระดับ 3 (ว.16-3 พอรับได้ มีสัญญาณรบกวนเล็กน้อย / 45)">ระดับ 3 — ว.16-3 พอรับได้ มีสัญญาณรบกวน (45)</option>
+                  <option value="ระดับ 2 (ว.16-2 สัญญาณอ่อน ขาดเป็นช่วงๆ / 33)">ระดับ 2 — ว.16-2 สัญญาณอ่อน ขาดเป็นช่วงๆ (33)</option>
+                  <option value="ระดับ 1 (ว.16-1 รับไม่ได้ / สัญญาณขาดหาย)">ระดับ 1 — ว.16-1 รับไม่ได้ / สัญญาณขาดหาย</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row" style="margin-top: 12px;">
+              <label class="check-label">
+                <input type="radio" name="politeWord" value="ครับ" checked />
+                ลงท้าย "ครับ"
+              </label>
+              <label class="check-label">
+                <input type="radio" name="politeWord" value="ค่ะ" />
+                ลงท้าย "ค่ะ"
+              </label>
+              <label class="check-label">
+                <input type="checkbox" id="includeVCode" checked />
+                แทรกรหัส ว. (เช่น ว.16, ว.2, ว.61)
+              </label>
+            </div>
+          </div>
+
+          <div class="script-panel" aria-live="polite">
+            <div class="script-panel-head">
+              <div class="script-meta">
+                <span id="scriptMetaFreq">144.9000 MHz</span>
+                <span>•</span>
+                <span id="scriptMetaRoute">HS6VSB → HS1AB</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <button type="button" class="btn btn-sm copy-btn" id="speakScriptBtn" title="ฟังเสียงอ่านตัวอย่างภาษาไทย">
+                  🔊 ฟังเสียง
+                </button>
+                <button type="button" class="btn btn-sm copy-btn" id="saveLogBtn" title="บันทึกการติดต่อนี้ลงสมุด Logbook">
+                  📝 บันทึก Log
+                </button>
+                <button type="button" class="btn btn-sm copy-btn" id="copyScriptBtn">
+                  คัดลอกคำพูด
+                </button>
+              </div>
+            </div>
+
+            <div class="script-box" id="primaryScriptBox"></div>
+
+            <div class="script-sub">
+              <div class="script-sub-item">
+                <div class="script-sub-label">คำอ่านออกเสียงภาษาไทย (อ่านตามนี้ได้เลย)</div>
+                <div class="thai-read-box" id="thaiReadBox"></div>
+              </div>
+
+              <div class="script-sub-item">
+                <div class="script-sub-label">การอ่านออกเสียงนามเรียกขานแบบ NATO Phonetic</div>
+                <div class="phonetic-text" id="phoneticBox"></div>
+              </div>
+
+              <div class="script-sub-item">
+                <div class="script-sub-label">ประโยคโต้ตอบ / ขั้นตอนถัดไป (QSO Follow-up)</div>
+                <div id="followupBox" style="color: #e2e8f0; line-height: 1.55;"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
