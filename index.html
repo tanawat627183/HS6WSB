@@ -1,0 +1,2460 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ThaiHam QSO & Frequency Finder — ค้นหาความถี่และเรียงคำพูดวิทยุสมัครเล่น</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --brand: #0284c7;
+      --brand-hover: #0369a1;
+      --brand-soft: #e0f2fe;
+      --brand-ink: #ffffff;
+      --signal: #059669;
+      --signal-soft: #d1fae5;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --terminal-bg: #0f172a;
+      --terminal-ink: #f8fafc;
+      --terminal-accent: #38bdf8;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --ink: #f1f5f9;
+      --ink-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --brand: #38bdf8;
+      --brand-hover: #0ea5e9;
+      --brand-soft: rgba(56, 189, 248, 0.16);
+      --brand-ink: #0f172a;
+      --signal: #34d399;
+      --signal-soft: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    [data-theme="dark"] tbody tr:hover {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] tbody tr.selected {
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    [data-theme="dark"] .callsign-badge {
+      background: #1e293b;
+      color: #f1f5f9;
+    }
+
+    [data-theme="dark"] .custom-badge {
+      background: rgba(129, 140, 248, 0.22);
+      color: #c7d2fe;
+    }
+
+    [data-theme="dark"] .mode-cb {
+      background: rgba(248, 113, 113, 0.2);
+      color: #fca5a5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: var(--terminal-bg);
+      color: var(--terminal-ink);
+      border-bottom: 1px solid #1e293b;
+      padding: 16px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+      color: var(--terminal-accent);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .loc-strip {
+      margin-bottom: 16px;
+      padding: 14px 18px;
+    }
+
+    .loc-strip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .loc-strip-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .loc-strip-row .field {
+      flex: 1 1 180px;
+      min-width: 160px;
+    }
+
+    .loc-strip-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .layout-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .col-codes {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (min-width: 1160px) {
+      .layout-grid {
+        grid-template-columns: 1.08fr 1.12fr 0.8fr;
+      }
+      .col-codes {
+        grid-column: auto;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-mono {
+      font-family: var(--mono);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .input:focus,
+    .select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .alert-info {
+      background: var(--brand-soft);
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: var(--signal-soft);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filter-bar .input {
+      flex: 1 1 200px;
+    }
+
+    .filter-bar .select {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 160px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr.selected {
+      background: #e0f2fe;
+    }
+
+    tbody tr.selected td:first-child {
+      box-shadow: inset 3px 0 0 var(--brand);
+    }
+
+    .freq-chip {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--brand-hover);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .callsign-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mode-repeater {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .mode-simplex {
+      background: var(--signal-soft);
+      color: var(--signal);
+    }
+
+    .mode-cb {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .dist-text {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .source-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Script Output Terminal */
+    .script-panel {
+      background: var(--terminal-bg);
+      color: var(--terminal-ink);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 16px;
+      border: 1px solid #1e293b;
+    }
+
+    .script-panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #334155;
+      margin-bottom: 14px;
+    }
+
+    .script-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--terminal-accent);
+    }
+
+    .script-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      font-size: 1.12rem;
+      font-weight: 600;
+      line-height: 1.65;
+      color: #ffffff;
+    }
+
+    .script-sub {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .script-sub-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .script-sub-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .phonetic-text {
+      font-family: var(--mono);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .copy-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Category Pills & Template Selector */
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .cat-pill {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .cat-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .thai-read-box {
+      color: #fde68a;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    /* Code Reference Panel */
+    .code-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .code-tab {
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .code-tab.active {
+      background: var(--terminal-bg);
+      border-color: var(--terminal-bg);
+      color: var(--terminal-ink);
+    }
+
+    .code-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      max-height: 560px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (min-width: 560px) and (max-width: 1159px) {
+      .code-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Custom Frequency Add Form */
+    .add-freq-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .add-freq-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custom-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      margin-left: 4px;
+    }
+
+    .del-row-btn {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--danger);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .del-row-btn:hover {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f8fafc;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .mode-aprs {
+      background: #ede9fe;
+      color: #6d28d9;
+    }
+
+    [data-theme="dark"] .mode-aprs {
+      background: rgba(167, 139, 250, 0.2);
+      color: #ddd6fe;
+    }
+
+    .col3-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .col3-tab {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .col3-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+
+    .log-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .log-time {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .log-meta {
+      color: var(--ink-secondary);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .code-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .code-item-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .code-key {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--brand-hover);
+      font-size: 0.86rem;
+    }
+
+    .code-read {
+      font-size: 0.74rem;
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .code-desc {
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" />
+            <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" />
+            <circle cx="12" cy="12" r="2" />
+            <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" />
+            <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
+          </svg>
+        </div>
+        <div>
+          <h1>ThaiHam QSO &amp; Frequency Finder</h1>
+          <p>ค้นหาคลื่นความถี่วิทยุสมัครเล่นใกล้พื้นที่ และเรียงคำพูดเรียกขาน</p>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div class="status-pill" id="locationStatusPill">
+          <span class="status-dot"></span>
+          <span id="locationStatusText">พื้นที่: กรุงเทพมหานคร (HS1)</span>
+        </div>
+        <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="สลับโหมดกลางคืน">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">โหมดกลางคืน</span>
+        </button>
+        <button type="button" class="theme-btn" id="downloadAppBtn" aria-label="ดาวน์โหลดเว็บแอปลงเครื่อง" title="ดาวน์โหลดไฟล์เว็บแอป (index.html)">
+          <span>⬇</span>
+          <span>ดาวน์โหลดเว็บแอป</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TOP STRIP: Compact Location & GPS -->
+    <section class="card loc-strip" aria-labelledby="loc-heading">
+      <div class="loc-strip-title" id="loc-heading">
+        <span class="step-badge">1</span>
+        <span>ระบุตำแหน่งหรือจับพิกัด GPS</span>
+        <span id="gpsCoordBadge" style="font-family: var(--mono); font-size: 0.78rem; color: var(--muted); font-weight: 500;"></span>
+      </div>
+      <div class="loc-strip-row">
+        <div class="loc-strip-actions">
+          <button type="button" class="btn btn-primary" id="gpsBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 11 22 2 13 21 11 13 3 11" />
+            </svg>
+            จับจุด GPS ปัจจุบัน
+          </button>
+        </div>
+        <div class="field">
+          <label for="provinceSelect">เลือกจังหวัด / พื้นที่</label>
+          <select id="provinceSelect" class="select"></select>
+        </div>
+        <div class="field">
+          <label for="radiusSelect">ขอบเขตการค้นหา</label>
+          <select id="radiusSelect" class="select">
+            <option value="province">เฉพาะจังหวัดที่เลือก</option>
+            <option value="50" selected>รัศมี 50 กม. รอบพื้นที่</option>
+            <option value="120">รัศมี 120 กม. รอบพื้นที่</option>
+            <option value="250">รัศมี 250 กม. (ระดับภูมิภาค)</option>
+            <option value="all">แสดงทั้งหมดทั่วประเทศ</option>
+          </select>
+        </div>
+      </div>
+      <div id="gpsFeedback" class="alert hidden" role="status"></div>
+    </section>
+
+    <div class="layout-grid">
+      <!-- COLUMN 1: Frequency Search & Custom Add -->
+      <section class="card" aria-labelledby="freq-heading">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="freq-heading">
+              <span class="step-badge">2</span>
+              คลื่นความถี่ในละแวกนี้
+            </h2>
+            <p class="card-subtitle">คลิกเลือกแถวเพื่อส่งข้อมูลไปตัวเรียงคำพูด หรือบันทึกความถี่เพิ่มเอง</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+            <span id="resultCount" class="callsign-badge">0 ความถี่</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleAddFreqBtn">+ บันทึกความถี่เพิ่ม</button>
+          </div>
+        </div>
+
+        <div id="addFreqPanel" class="add-freq-panel hidden">
+          <div class="add-freq-title">
+            <span>บันทึกความถี่เพิ่มเติม</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="closeAddFreqBtn" style="padding: 2px 8px;">ปิด</button>
+          </div>
+          <div class="form-grid form-grid-2">
+            <div class="field">
+              <label for="newFreqInput">ความถี่ (MHz) *</label>
+              <input type="text" id="newFreqInput" class="input input-mono" placeholder="เช่น 144.5250" />
+            </div>
+            <div class="field">
+              <label for="newCallInput">นามเรียกขาน</label>
+              <input type="text" id="newCallInput" class="input input-mono" placeholder="เช่น E20ABC หรือ —" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="newStationInput">ชื่อสถานี / ชมรม / หมายเหตุ *</label>
+              <input type="text" id="newStationInput" class="input" placeholder="เช่น ชมรมกลุ่มเพื่อน / ช่องนัดหมาย" />
+            </div>
+            <div class="field">
+              <label for="newModeSelect">ระบบ</label>
+              <select id="newModeSelect" class="select">
+                <option value="simplex">Simplex (ช่องตรง)</option>
+                <option value="repeater">Repeater (ทวนสัญญาณ)</option>
+                <option value="aprs_emg">APRS / Echolink / ฉุกเฉิน</option>
+                <option value="cb">CB 245 MHz (เครื่องแดง)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newDetailInput">โทน / รายละเอียด</label>
+              <input type="text" id="newDetailInput" class="input" placeholder="เช่น DUP -600 | Tone 67.0" />
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="newProvSelect">จังหวัด / พื้นที่</label>
+              <select id="newProvSelect" class="select"></select>
+            </div>
+          </div>
+          <div id="addFreqError" class="alert alert-error hidden" role="alert" style="margin-top: 8px; padding: 6px 10px;"></div>
+          <div id="storageModeNote" style="font-size: 0.76rem; color: var(--muted); margin-top: 8px;"></div>
+          <div class="btn-row" style="margin-top: 10px; justify-content: flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" id="saveNewFreqBtn">บันทึกความถี่</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input
+            type="text"
+            id="freqSearchInput"
+            class="input"
+            placeholder="ค้นหาความถี่, นามเรียกขาน, หรือชื่อชมรม..."
+            aria-label="ค้นหาความถี่หรือนามเรียกขาน"
+          />
+          <select id="modeFilterSelect" class="select" aria-label="กรองประเภทความถี่">
+            <option value="all">ความถี่หลักในพื้นที่</option>
+            <option value="repeater">รีพีทเตอร์ (Repeater)</option>
+            <option value="simplex">ช่องตรง (Simplex)</option>
+            <option value="aprs_emg">APRS / Echolink / ฉุกเฉิน</option>
+            <option value="cb">CB 245 MHz (เครื่องแดง 80 ช่อง)</option>
+          </select>
+        </div>
+
+        <div class="table-wrap" style="max-height: 480px;">
+          <table>
+            <thead>
+              <tr>
+                <th>ความถี่ (MHz)</th>
+                <th>นามเรียกขาน</th>
+                <th>สถานี / ชมรม / จังหวัด</th>
+                <th>ระบบ / โทน</th>
+                <th style="text-align: right;">ระยะประมาณ</th>
+              </tr>
+            </thead>
+            <tbody id="freqTableBody"></tbody>
+          </table>
+        </div>
+
+        <p class="source-note">
+          * ข้อมูลความถี่อ้างอิงจากทำเนียบความถี่วิทยุสมัครเล่นในประเทศไทย (กสทช. / HS3LZX / gotwodays) และคำนวณระยะทางโดยประมาณจากพิกัดศูนย์กลางจังหวัด ความถี่ที่ผู้ใช้บันทึกเพิ่มจะถูกเก็บไว้ในเบราว์เซอร์ (หากรองรับ)
+        </p>
+      </section>
+
+      <!-- COLUMN 2: Call Sign & QSO Script Composer -->
+      <section class="card" aria-labelledby="composer-heading">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="composer-heading">
+              <span class="step-badge">3</span>
+              เรียงข้อความภาษาวิทยุสมัครเล่น (QSO Script)
+            </h2>
+            <p class="card-subtitle">เลือกหัวข้อ รูปแบบประโยค และกรอกรายละเอียดเพื่อสร้างบทพูดพร้อมคำอ่านภาษาไทย</p>
+          </div>
+        </div>
+
+        <div class="cat-pills" id="catPills" role="tablist" aria-label="หมวดหมู่ประโยคภาษาวิทยุ">
+          <button type="button" class="cat-pill active" data-cat="join_test">ขอติดต่อ / ร่วมทดสอบสัญญาณ</button>
+          <button type="button" class="cat-pill" data-cat="report">รายงานผล / QTH &amp; ระดับสัญญาณ</button>
+          <button type="button" class="cat-pill" data-cat="reply">โต้ตอบ / ถาม-ตอบ</button>
+          <button type="button" class="cat-pill" data-cat="cq">เรียกขานทั่วไป (CQ)</button>
+          <button type="button" class="cat-pill" data-cat="clear">จบการสนทนา (QRU 73)</button>
+        </div>
+
+        <div class="form-grid form-grid-2">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="templateSelect">เลือกรูปแบบประโยค</label>
+            <select id="templateSelect" class="select"></select>
+          </div>
+
+          <div class="field">
+            <label for="myCallInput">นามเรียกขานของคุณ (ผู้เรียก)</label>
+            <input
+              type="text"
+              id="myCallInput"
+              class="input input-mono"
+              value="HS6VSB"
+              placeholder="เช่น HS6VSB"
+              maxlength="12"
+            />
+          </div>
+
+          <div class="field">
+            <label for="targetCallInput">นามเรียกขานปลายทาง / เน็ตคอนโทรล</label>
+            <input
+              type="text"
+              id="targetCallInput"
+              class="input input-mono"
+              value="HS1AB"
+              placeholder="เช่น HS1AB (เว้นว่างได้ถ้าเรียก CQ)"
+              maxlength="12"
+            />
+          </div>
+
+          <div class="field">
+            <label for="selectedFreqInput">ความถี่ที่ใช้งาน (MHz)</label>
+            <input
+              type="text"
+              id="selectedFreqInput"
+              class="input input-mono"
+              value="144.9000 MHz"
+              placeholder="เช่น 144.9000 MHz"
+            />
+          </div>
+
+          <div class="field">
+            <label for="qthInput">QTH (ตำแหน่ง / สถานที่ปัจจุบัน)</label>
+            <input
+              type="text"
+              id="qthInput"
+              class="input"
+              value="เขตจตุจักร กทม."
+              placeholder="เช่น อ.เมือง นครสวรรค์ หรือ กทม."
+            />
+          </div>
+
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="signalLevelSelect">ระดับสัญญาณที่รับได้ (ว.16 / RST)</label>
+            <select id="signalLevelSelect" class="select">
+              <option value="ระดับ 5 (ว.16-5 ชัดเจนดีมาก / 59)">ระดับ 5 — ว.16-5 ชัดเจนดีมาก (59)</option>
+              <option value="ระดับ 4 (ว.16-4 ชัดเจนดี / 57)">ระดับ 4 — ว.16-4 ชัดเจนดี (57)</option>
+              <option value="ระดับ 3 (ว.16-3 พอรับได้ มีสัญญาณรบกวนเล็กน้อย / 45)">ระดับ 3 — ว.16-3 พอรับได้ มีสัญญาณรบกวน (45)</option>
+              <option value="ระดับ 2 (ว.16-2 สัญญาณอ่อน ขาดเป็นช่วงๆ / 33)">ระดับ 2 — ว.16-2 สัญญาณอ่อน ขาดเป็นช่วงๆ (33)</option>
+              <option value="ระดับ 1 (ว.16-1 รับไม่ได้ / สัญญาณขาดหาย)">ระดับ 1 — ว.16-1 รับไม่ได้ / สัญญาณขาดหาย</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toggle-row" style="margin-top: 12px;">
+          <label class="check-label">
+            <input type="radio" name="politeWord" value="ครับ" checked />
+            ลงท้าย "ครับ"
+          </label>
+          <label class="check-label">
+            <input type="radio" name="politeWord" value="ค่ะ" />
+            ลงท้าย "ค่ะ"
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="includeVCode" checked />
+            แทรกรหัส ว. (เช่น ว.16, ว.2, ว.61)
+          </label>
+        </div>
+
+        <div class="script-panel" aria-live="polite">
+          <div class="script-panel-head">
+            <div class="script-meta">
+              <span id="scriptMetaFreq">144.9000 MHz</span>
+              <span>•</span>
+              <span id="scriptMetaRoute">HS6VSB → HS1AB</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button type="button" class="btn btn-sm copy-btn" id="speakScriptBtn" title="ฟังเสียงอ่านตัวอย่างภาษาไทย">
+                🔊 ฟังเสียง
+              </button>
+              <button type="button" class="btn btn-sm copy-btn" id="saveLogBtn" title="บันทึกการติดต่อนี้ลงสมุด Logbook">
+                📝 บันทึก Log
+              </button>
+              <button type="button" class="btn btn-sm copy-btn" id="copyScriptBtn">
+                คัดลอกคำพูด
+              </button>
+            </div>
+          </div>
+
+          <div class="script-box" id="primaryScriptBox"></div>
+
+          <div class="script-sub">
+            <div class="script-sub-item">
+              <div class="script-sub-label">คำอ่านออกเสียงภาษาไทย (อ่านตามนี้ได้เลย)</div>
+              <div class="thai-read-box" id="thaiReadBox"></div>
+            </div>
+
+            <div class="script-sub-item">
+              <div class="script-sub-label">การอ่านออกเสียงนามเรียกขานแบบ NATO Phonetic</div>
+              <div class="phonetic-text" id="phoneticBox"></div>
+            </div>
+
+            <div class="script-sub-item">
+              <div class="script-sub-label">ประโยคโต้ตอบ / ขั้นตอนถัดไป (QSO Follow-up)</div>
+              <div id="followupBox" style="color: #e2e8f0; line-height: 1.55;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: Code Reference & QSO Logbook (beside Script Composer on Desktop) -->
+      <section class="card col-codes" aria-labelledby="codes-heading">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="codes-heading">
+              <span class="step-badge">4</span>
+              คู่มือรหัส &amp; สมุดบันทึก QSO
+            </h2>
+            <p class="card-subtitle">อ้างอิง Q-Code / รหัส ว. และบันทึกประวัติการติดต่อ</p>
+          </div>
+        </div>
+
+        <div class="col3-tabs" id="col3Tabs" role="tablist">
+          <button type="button" class="col3-tab active" data-col3="codes">รหัสวิทยุที่ใช้บ่อย</button>
+          <button type="button" class="col3-tab" data-col3="logbook">สมุดบันทึก Log (<span id="logCountBadge">0</span>)</button>
+        </div>
+
+        <div id="col3CodesView">
+          <div class="code-tabs" id="codeTabs" role="tablist">
+            <button type="button" class="code-tab active" data-codetab="qcode">Q-Code วิทยุสมัครเล่น</button>
+            <button type="button" class="code-tab" data-codetab="vcode">รหัส ว. (ราชการ / อาสา)</button>
+          </div>
+          <div class="code-grid" id="codeGrid"></div>
+        </div>
+
+        <div id="col3LogView" class="hidden">
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <input type="text" id="logSearchInput" class="input" placeholder="ค้นหานามเรียกขาน, ความถี่, QTH..." style="padding: 8px 10px; font-size: 0.84rem;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="clearLogBtn" title="ล้างบันทึกทั้งหมด">ล้าง</button>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Real Thai Province Coordinates (center points) & Amateur Radio Call Areas (HS1 - HS9)
+    const PROVINCES = [
+      { id: "bkk", name: "กรุงเทพมหานคร", zone: "HS1", lat: 13.7563, lng: 100.5018 },
+      { id: "samutprakan", name: "สมุทรปราการ", zone: "HS1", lat: 13.5991, lng: 100.5998 },
+      { id: "nonthaburi", name: "นนทบุรี", zone: "HS1", lat: 13.8621, lng: 100.5144 },
+      { id: "pathumthani", name: "ปทุมธานี", zone: "HS1", lat: 14.0208, lng: 100.5250 },
+      { id: "ayutthaya", name: "พระนครศรีอยุธยา", zone: "HS1", lat: 14.3532, lng: 100.5689 },
+      { id: "saraburi", name: "สระบุรี", zone: "HS1", lat: 14.5289, lng: 100.9101 },
+      { id: "lopburi", name: "ลพบุรี", zone: "HS1", lat: 14.7995, lng: 100.6534 },
+      { id: "chainat", name: "ชัยนาท", zone: "HS1", lat: 15.1852, lng: 100.1251 },
+      { id: "singburi", name: "สิงห์บุรี", zone: "HS1", lat: 14.8936, lng: 100.3967 },
+      { id: "angthong", name: "อ่างทอง", zone: "HS1", lat: 14.5896, lng: 100.4551 },
+
+      { id: "chonburi", name: "ชลบุรี", zone: "HS2", lat: 13.3611, lng: 100.9847 },
+      { id: "rayong", name: "ระยอง", zone: "HS2", lat: 12.6814, lng: 101.2816 },
+      { id: "chachoengsao", name: "ฉะเชิงเทรา", zone: "HS2", lat: 13.6904, lng: 101.0779 },
+      { id: "prachinburi", name: "ปราจีนบุรี", zone: "HS2", lat: 14.0509, lng: 101.3727 },
+      { id: "chanthaburi", name: "จันทบุรี", zone: "HS2", lat: 12.6113, lng: 102.1039 },
+      { id: "sakaeo", name: "สระแก้ว", zone: "HS2", lat: 13.8240, lng: 102.0646 },
+
+      { id: "korat", name: "นครราชสีมา", zone: "HS3", lat: 14.9799, lng: 102.0978 },
+      { id: "chaiyaphum", name: "ชัยภูมิ", zone: "HS3", lat: 15.8068, lng: 102.0315 },
+      { id: "ubon", name: "อุบลราชธานี", zone: "HS3", lat: 15.2287, lng: 104.8564 },
+      { id: "yasothon", name: "ยโสธร", zone: "HS3", lat: 15.7926, lng: 104.1453 },
+      { id: "sisaket", name: "ศรีสะเกษ", zone: "HS3", lat: 15.1186, lng: 104.3220 },
+
+      { id: "khonkaen", name: "ขอนแก่น", zone: "HS4", lat: 16.4322, lng: 102.8236 },
+      { id: "udon", name: "อุดรธานี", zone: "HS4", lat: 17.4138, lng: 102.7872 },
+      { id: "nongkhai", name: "หนองคาย", zone: "HS4", lat: 17.8783, lng: 102.7413 },
+      { id: "sakonnakhon", name: "สกลนคร", zone: "HS4", lat: 17.1546, lng: 104.1348 },
+      { id: "roiet", name: "ร้อยเอ็ด", zone: "HS4", lat: 16.0538, lng: 103.6520 },
+
+      { id: "chiangmai", name: "เชียงใหม่", zone: "HS5", lat: 18.7883, lng: 98.9853 },
+      { id: "lampang", name: "ลำปาง", zone: "HS5", lat: 18.2888, lng: 99.4909 },
+      { id: "phayao", name: "พะเยา", zone: "HS5", lat: 19.1665, lng: 99.9019 },
+      { id: "phrae", name: "แพร่", zone: "HS5", lat: 18.1446, lng: 100.1403 },
+      { id: "maehongson", name: "แม่ฮ่องสอน", zone: "HS5", lat: 19.3020, lng: 97.9654 },
+
+      { id: "nakhonsawan", name: "นครสวรรค์", zone: "HS6", lat: 15.6930, lng: 100.1226 },
+      { id: "kamphaengphet", name: "กำแพงเพชร", zone: "HS6", lat: 16.4828, lng: 99.5227 },
+      { id: "sukhothai", name: "สุโขทัย", zone: "HS6", lat: 17.0056, lng: 99.8264 },
+      { id: "phetchabun", name: "เพชรบูรณ์", zone: "HS6", lat: 16.4190, lng: 101.1591 },
+      { id: "uthaithani", name: "อุทัยธานี", zone: "HS6", lat: 15.3835, lng: 100.0246 },
+
+      { id: "suphanburi", name: "สุพรรณบุรี", zone: "HS7", lat: 14.4745, lng: 100.1177 },
+      { id: "samutsakhon", name: "สมุทรสาคร", zone: "HS7", lat: 13.5475, lng: 100.2744 },
+
+      { id: "nakhonsithammarat", name: "นครศรีธรรมราช", zone: "HS8", lat: 8.4304, lng: 99.9631 },
+      { id: "phangnga", name: "พังงา", zone: "HS8", lat: 8.4501, lng: 98.5255 },
+      { id: "krabi", name: "กระบี่", zone: "HS8", lat: 8.0863, lng: 98.9063 },
+
+      { id: "songkhla", name: "สงขลา", zone: "HS9", lat: 7.1898, lng: 100.5954 },
+      { id: "narathiwat", name: "นราธิวาส", zone: "HS9", lat: 6.4255, lng: 101.8253 }
+    ];
+
+    // Real Thai Amateur Radio Frequencies & Call Signs (compiled from retrieved directories)
+    const FREQUENCIES = [
+      // กรุงเทพมหานคร (HS1)
+      { freq: "144.9000", callsign: "HS1AB", station: "สถานีวิทยุสมัครเล่นควบคุมข่าย กทม. (แจ้งเหตุ / ช่องกลาง)", provinceId: "bkk", mode: "simplex", detail: "Simplex / แจ้งเหตุ" },
+      { freq: "145.6750", callsign: "HS1AB", station: "สมาคมนักวิทยุอาสาสมัคร กทม. (VRA)", provinceId: "bkk", mode: "repeater", detail: "DUP -600 | Tone 67.0" },
+      { freq: "145.0000", callsign: "HS0AB", station: "ศูนย์สายลม กทม. (RAST)", provinceId: "bkk", mode: "simplex", detail: "Echolink / Calling" },
+      { freq: "145.3750", callsign: "E27AL", station: "ชมรมนักวิทยุสมัครเล่นวังค้างคาวไทยแลนด์", provinceId: "bkk", mode: "simplex", detail: "Simplex" },
+      { freq: "146.4250", callsign: "E20AV", station: "สมาคมศูนย์ วี.อาร์.จราจร", provinceId: "bkk", mode: "simplex", detail: "Simplex" },
+      { freq: "144.6000", callsign: "—", station: "ชมรมวิทยุสมัครเล่น ม.ธุรกิจบัณฑิต", provinceId: "bkk", mode: "simplex", detail: "Simplex" },
+      { freq: "144.4625", callsign: "—", station: "ชมรมฯ ม.เกษตรศาสตร์", provinceId: "bkk", mode: "simplex", detail: "Simplex" },
+      { freq: "144.9875", callsign: "—", station: "ชมรมวิทยุสมัครเล่นราชพฤกษ์", provinceId: "bkk", mode: "simplex", detail: "Simplex" },
+      { freq: "144.7500", callsign: "—", station: "ชมรมวิทยุสมัครเล่นอาสาสมัคร Front Team", provinceId: "bkk", mode: "simplex", detail: "Simplex" },
+
+      // สมุทรปราการ (HS1)
+      { freq: "145.6500", callsign: "HS1AM", station: "สมาคมนักวิทยุสมัครเล่นจังหวัดสมุทรปราการ", provinceId: "samutprakan", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.7000", callsign: "HS1AM", station: "สมาคมนักวิทยุสมัครเล่นจังหวัดสมุทรปราการ (Tone)", provinceId: "samutprakan", mode: "repeater", detail: "DUP -600 | Tone 71.9" },
+      { freq: "144.8000", callsign: "HS1AM", station: "สมาคมนักวิทยุสมัครเล่นจังหวัดสมุทรปราการ", provinceId: "samutprakan", mode: "simplex", detail: "Simplex" },
+      { freq: "144.8875", callsign: "E20AF", station: "ชมรมวิทยุสมัครเล่นสามเอส (3S Club Station)", provinceId: "samutprakan", mode: "simplex", detail: "Simplex" },
+
+      // นนทบุรี (HS1)
+      { freq: "145.6625", callsign: "HS1AN", station: "สมาคมวิทยุสมัครเล่นนนทบุรี", provinceId: "nonthaburi", mode: "repeater", detail: "DUP -600 | Tone 67.0" },
+      { freq: "144.7000", callsign: "—", station: "ชมรมวิทยุสมัครเล่น กฟผ. บางกรวย", provinceId: "nonthaburi", mode: "simplex", detail: "Simplex" },
+      { freq: "144.5750", callsign: "—", station: "ชมรมนักวิทยุสมัครเล่นเพื่อน Friends Club", provinceId: "nonthaburi", mode: "simplex", detail: "Simplex" },
+
+      // ปทุมธานี (HS1)
+      { freq: "145.6250", callsign: "HS1AP", station: "สมาคมวิทยุสมัครเล่นปทุมธานี", provinceId: "pathumthani", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.1250", callsign: "HS1AP", station: "ควบคุมข่ายปทุมธานี", provinceId: "pathumthani", mode: "simplex", detail: "Simplex" },
+
+      // พระนครศรีอยุธยา / อ่างทอง / สิงห์บุรี / ชัยนาท / ลพบุรี / สระบุรี (HS1)
+      { freq: "145.6250", callsign: "HS1AY", station: "สมาคมวิทยุสมัครเล่นจังหวัดพระนครศรีอยุธยา", provinceId: "ayutthaya", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.3250", callsign: "HS1AY", station: "สถานีควบคุมข่ายพระนครศรีอยุธยา", provinceId: "ayutthaya", mode: "simplex", detail: "Simplex" },
+      { freq: "145.6375", callsign: "HS1AR", station: "สมาคมวิทยุสมัครเล่นจังหวัดสระบุรี", provinceId: "saraburi", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.5500", callsign: "HS1AR", station: "สมาคมฯ จังหวัดสระบุรี (ช่อง 23)", provinceId: "saraburi", mode: "simplex", detail: "Simplex" },
+      { freq: "145.6625", callsign: "HS1AL", station: "สมาคมวิทยุสมัครเล่นจังหวัดลพบุรี", provinceId: "lopburi", mode: "repeater", detail: "DUP -600 | Tone 88.5" },
+      { freq: "145.6750", callsign: "HS1AI", station: "สมาคมวิทยุสมัครเล่นจังหวัดชัยนาท", provinceId: "chainat", mode: "repeater", detail: "DUP -600 | Tone 82.5" },
+      { freq: "144.9500", callsign: "E24BF", station: "กลุ่มตำบลชัยนาท Club Station", provinceId: "chainat", mode: "simplex", detail: "Simplex" },
+      { freq: "145.0000", callsign: "HS1AH", station: "สมาคมวิทยุสมัครเล่นจังหวัดสิงห์บุรี", provinceId: "singburi", mode: "simplex", detail: "Simplex" },
+      { freq: "144.9000", callsign: "HS1AT", station: "กู้ภัยอ่างทอง / ควบคุมข่ายอ่างทอง", provinceId: "angthong", mode: "simplex", detail: "Simplex" },
+
+      // ภาคตะวันออก (HS2)
+      { freq: "145.7000", callsign: "HS2AC", station: "สมาคมวิทยุสมัครเล่นจังหวัดชลบุรี", provinceId: "chonburi", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6375", callsign: "HS2AR", station: "สมาคมวิทยุสื่อสารสมัครเล่นจังหวัดระยอง", provinceId: "rayong", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.7125", callsign: "HS2AS", station: "สมาคมวิทยุสมัครเล่นฉะเชิงเทรา", provinceId: "chachoengsao", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.6000", callsign: "HS2AS", station: "สมาคมวิทยุสมัครเล่นฉะเชิงเทรา", provinceId: "chachoengsao", mode: "simplex", detail: "Simplex" },
+      { freq: "145.6250", callsign: "HS2AP", station: "ชมรมนักวิทยุสมัครเล่นจังหวัดปราจีนบุรี", provinceId: "prachinburi", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.6250", callsign: "HS2AB", station: "สมาคมวิทยุสมัครเล่นจังหวัดจันทบุรี", provinceId: "chanthaburi", mode: "simplex", detail: "Simplex" },
+      { freq: "144.5000", callsign: "—", station: "วิทยุสมัครเล่น อ.เมือง สระแก้ว", provinceId: "sakaeo", mode: "simplex", detail: "Simplex" },
+
+      // ภาคตะวันออกเฉียงเหนือ (HS3 & HS4)
+      { freq: "145.7000", callsign: "HS3AN", station: "สมาคมวิทยุสมัครเล่นจังหวัดนครราชสีมา", provinceId: "korat", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6750", callsign: "HS3AC", station: "สมาคมนักวิทยุสมัครเล่นและอาสาสมัครจังหวัดชัยภูมิ", provinceId: "chaiyaphum", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.5750", callsign: "E27AE", station: "ชมรมนักวิทยุสมัครเล่นชัยภูมิลุ่มลำชี", provinceId: "chaiyaphum", mode: "simplex", detail: "Simplex" },
+      { freq: "145.7000", callsign: "E27AU", station: "สมาคมวิทยุอาสาสมัครจังหวัดอุบลราชธานี (VRAU)", provinceId: "ubon", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.5500", callsign: "E27AU", station: "สมาคมวิทยุอาสาสมัครจังหวัดอุบลราชธานี", provinceId: "ubon", mode: "simplex", detail: "Echolink" },
+      { freq: "145.6875", callsign: "HS3AY", station: "สมาคมนักวิทยุสมัครเล่นจังหวัดยโสธร", provinceId: "yasothon", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.6250", callsign: "HS3AK", station: "กลุ่มเพื่อนสัมพันธ์ ศรีสะเกษ", provinceId: "sisaket", mode: "simplex", detail: "Simplex" },
+
+      { freq: "145.7000", callsign: "HS4AN", station: "สมาคมนักวิทยุสมัครเล่นจังหวัดหนองคาย", provinceId: "nongkhai", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6375", callsign: "HS4AS", station: "สมาคมวิทยุสมัครเล่นจังหวัดสกลนคร", provinceId: "sakonnakhon", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6750", callsign: "HS4AR", station: "สมาคมวิทยุสมัครเล่นและวิทยุ CB ร้อยเอ็ด", provinceId: "roiet", mode: "repeater", detail: "DUP -600" },
+
+      // ภาคเหนือ (HS5 & HS6)
+      { freq: "145.6500", callsign: "HS5AM", station: "สมาคมวิทยุสมัครเล่นจังหวัดลำปาง", provinceId: "lampang", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.7000", callsign: "HS5AY", station: "สมาคมวิทยุสมัครเล่นจังหวัดพะเยา", provinceId: "phayao", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6875", callsign: "HS5AP", station: "สมาคมวิทยุสมัครเล่นจังหวัดแพร่", provinceId: "phrae", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.7000", callsign: "HS5AH", station: "สมาคมวิทยุสมัครเล่นจังหวัดแม่ฮ่องสอน", provinceId: "maehongson", mode: "repeater", detail: "DUP -600" },
+
+      { freq: "145.6250", callsign: "HS6AN", station: "สมาคมวิทยุสมัครเล่นจังหวัดนครสวรรค์", provinceId: "nakhonsawan", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.3250", callsign: "—", station: "ชมรมนักวิทยุสมัครเล่นแจ้งเหตุศิรินทร์นครสวรรค์", provinceId: "nakhonsawan", mode: "simplex", detail: "Simplex" },
+      { freq: "145.6375", callsign: "HS6AK", station: "สมาคมวิทยุสมัครเล่นจังหวัดกำแพงเพชร", provinceId: "kamphaengphet", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6750", callsign: "HS6AS", station: "รีพีทเตอร์จังหวัดสุโขทัย", provinceId: "sukhothai", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6500", callsign: "HS6AB", station: "สมาคมวิทยุสมัครเล่นจังหวัดเพชรบูรณ์", provinceId: "phetchabun", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.8000", callsign: "HS6AU", station: "ข่ายวิทยุสมัครเล่นจังหวัดอุทัยธานี", provinceId: "uthaithani", mode: "simplex", detail: "Simplex" },
+
+      // ภาคตะวันตก / ใต้ (HS7, HS8, HS9)
+      { freq: "145.7000", callsign: "HS7AS", station: "สมาคมวิทยุสมัครเล่นจังหวัดสุพรรณบุรี", provinceId: "suphanburi", mode: "repeater", detail: "DUP -600" },
+      { freq: "145.6500", callsign: "HS8AN", station: "สมาคมวิทยุสมัครเล่นจังหวัดนครศรีธรรมราช", provinceId: "nakhonsithammarat", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.5500", callsign: "E29AF", station: "ชมรมวิทยุสมัครเล่นและอาสาบรรเทาภัย ม.วลัยลักษณ์", provinceId: "nakhonsithammarat", mode: "simplex", detail: "Simplex" },
+      { freq: "145.6750", callsign: "E29AP", station: "สมาคมวิทยุสมัครเล่นจังหวัดพังงา", provinceId: "phangnga", mode: "repeater", detail: "DUP -600" },
+      { freq: "144.5750", callsign: "HS8AP", station: "สมาคมวิทยุสมัครเล่นพังงา 1", provinceId: "phangnga", mode: "simplex", detail: "Simplex" },
+
+      // APRS / Echolink / ช่องฉุกเฉินระดับประเทศ
+      { freq: "145.5250", callsign: "APRS-TH", station: "ความถี่กลาง APRS ประเทศไทย (Packet / พิกัด GPS)", provinceId: "bkk", mode: "aprs_emg", detail: "APRS 1200bps", national: true },
+      { freq: "144.9000", callsign: "HS1AB", station: "ความถี่แจ้งเหตุฉุกเฉิน / ประสานงานภัยพิบัติ (กทม. และช่องกลาง)", provinceId: "bkk", mode: "aprs_emg", detail: "Emergency / Simplex", national: true },
+      { freq: "145.0000", callsign: "HS0AB", station: "ศูนย์สายลม (RAST) / Echolink & Calling หลัก", provinceId: "bkk", mode: "aprs_emg", detail: "Echolink / Calling", national: true }
+    ];
+
+    // Thai CB 245 MHz (เครื่องแดง 80 ช่อง ความถี่ 245.0000 - 245.9875 MHz ห่างช่องละ 12.5 kHz)
+    const CB_SPECIAL_LABELS = {
+      1: "ช่อง 01 — แจ้งเหตุฉุกเฉิน / จส.100 (CB 245)",
+      9: "ช่อง 09 — ศูนย์วีอาร์ จราจร (CB 245)",
+      39: "ช่อง 39 — ศูนย์ชาลีกรุงเทพ (CB 245)",
+      41: "ช่อง 41 — แจ้งเหตุฉุกเฉิน / ประสานงานรัฐและประชาชน (CB 245)",
+      77: "ช่อง 77 — ศูนย์เหยี่ยวเวหา (CB 245)",
+      80: "ช่อง 80 — ศูนย์วิทยุพระรามเก้า (CB 245)"
+    };
+    for (let ch = 1; ch <= 80; ch++) {
+      const f = (245 + (ch - 1) * 0.0125).toFixed(4);
+      const chStr = String(ch).padStart(2, "0");
+      FREQUENCIES.push({
+        freq: f,
+        callsign: `CB-${chStr}`,
+        station: CB_SPECIAL_LABELS[ch] || `ช่อง ${chStr} — วิทยุความถี่ภาคประชาชน (เครื่องแดง 245 MHz)`,
+        provinceId: "bkk",
+        mode: "cb",
+        detail: ch === 1 || ch === 41 ? "ฉุกเฉิน / ช่องกลาง" : "CB 245 MHz",
+        national: true
+      });
+    }
+
+    const NATO_PHONETIC = {
+      A: "Alfa", B: "Bravo", C: "Charlie", D: "Delta", E: "Echo",
+      F: "Foxtrot", G: "Golf", H: "Hotel", I: "India", J: "Juliet",
+      K: "Kilo", L: "Lima", M: "Mike", N: "November", O: "Oscar",
+      P: "Papa", Q: "Quebec", R: "Romeo", S: "Sierra", T: "Tango",
+      U: "Uniform", V: "Victor", W: "Whiskey", X: "X-ray", Y: "Yankee", Z: "Zulu",
+      "0": "Zero", "1": "One", "2": "Two", "3": "Three", "4": "Four",
+      "5": "Five", "6": "Six", "7": "Seven", "8": "Eight", "9": "Nine",
+      "/": "Stroke", "-": "Dash"
+    };
+
+    const THAI_CHAR_READ = {
+      A: "เอ", B: "บี", C: "ซี", D: "ดี", E: "อี", F: "เอฟ", G: "จี",
+      H: "เอช", I: "ไอ", J: "เจ", K: "เค", L: "แอล", M: "เอ็ม", N: "เอ็น",
+      O: "โอ", P: "พี", Q: "คิว", R: "อาร์", S: "เอส", T: "ที", U: "ยู",
+      V: "วี", W: "ดับเบิลยู", X: "เอ็กซ์", Y: "วาย", Z: "แซด",
+      "0": "ศูนย์", "1": "หนึ่ง", "2": "สอง", "3": "สาม", "4": "สี่",
+      "5": "ห้า", "6": "หก", "7": "เจ็ด", "8": "แปด", "9": "เก้า",
+      "/": "สแลช", "-": "ขีด"
+    };
+
+    const Q_CODES = [
+      { code: "QTH", read: "คิว-ที-เอช", desc: "หมายถึง ตำแหน่งที่ตั้ง หรือสถานที่ที่สถานีอยู่" },
+      { code: "QRU 73", read: "คิว-อาร์-ยู เจ็ด-สาม", desc: "หมายถึง ไม่มีข้อความเพิ่มเติมแล้ว / ขอแสดงความนับถือและปรารถนาดี" },
+      { code: "QSL", read: "คิว-เอส-แอล", desc: "หมายถึง รับทราบ หรือยืนยันการรับข้อความเรียบร้อยแล้ว" },
+      { code: "QRZ", read: "คิว-อาร์-แซด", desc: "หมายถึง ใครกำลังเรียกขานสถานีของข้าพเจ้าอยู่" },
+      { code: "QSY", read: "คิว-เอส-วาย", desc: "หมายถึง ขอเปลี่ยนหรือย้ายไปใช้ความถี่อื่น" },
+      { code: "QRM", read: "คิว-อาร์-เอ็ม", desc: "หมายถึง มีสัญญาณรบกวนจากสถานีอื่น" },
+      { code: "QRN", read: "คิว-อาร์-เอ็น", desc: "หมายถึง มีสัญญาณรบกวนจากธรรมชาติหรือไฟฟ้า" },
+      { code: "QRX", read: "คิว-อาร์-เอ็กซ์", desc: "หมายถึง กรุณารอสักครู่ จะเรียกกลับอีกครั้ง" },
+      { code: "CQ", read: "ซี-คิว", desc: "หมายถึง เรียกขานทั่วไป ไม่เจาะจงสถานีใดสถานีหนึ่ง" },
+      { code: "88", read: "แปด-แปด", desc: "หมายถึง รักและคิดถึง (ใช้กับครอบครัวหรือผู้ใกล้ชิด)" }
+    ];
+
+    const V_CODES = [
+      { code: "ว.2", read: "วอ-สอง", desc: "หมายถึง รับทราบ / ได้ยินชัดเจน" },
+      { code: "ว.6", read: "วอ-หก", desc: "หมายถึง ขอติดต่อสื่อสารด้วย" },
+      { code: "ว.7", read: "วอ-เจ็ด", desc: "หมายถึง ขอความช่วยเหลือ" },
+      { code: "ว.8", read: "วอ-แปด", desc: "หมายถึง ข้อความ หรือข่าวสาร" },
+      { code: "ว.16", read: "วอ-สิบ-หก", desc: "หมายถึง ทดสอบสัญญาณวิทยุ (เช่น ว.16-5 = ชัดเจนระดับ 5)" },
+      { code: "ว.24", read: "วอ-ยี่-สิบ-สี่", desc: "หมายถึง เวลา (เช่น ว.24 ขณะนี้ 10.00 น.)" },
+      { code: "ว.61", read: "วอ-หก-สิบ-เอ็ด", desc: "หมายถึง ขอบคุณ" },
+      { code: "ว.100", read: "วอ-หนึ่ง-ร้อย", desc: "หมายถึง ขอโทษ / ขออภัย" }
+    ];
+
+    const SCRIPT_CATEGORIES = {
+      join_test: [
+        {
+          id: "join_net",
+          label: "ขอร่วมทดสอบสัญญาณกับ Net Control / แม่ข่าย",
+          build: ({ myCall, target, polite, useV }) =>
+            `${target} จาก ${myCall} ขออนุญาตติดต่อสื่อสาร ขอร่วมทดสอบสัญญาณ${useV ? " ว.16" : ""} ${polite}${useV ? " ว.2" : ""} เปลี่ยน`,
+          followup: ({ myCall, target, polite, useV }) =>
+            `รอให้ ${target} (Net Control) ขานรับกลับมา เช่น "${myCall} จาก ${target} เชิญรายงานสัญญาณครับ" จากนั้นจึงสลับไปหมวด "รายงานผล / QTH & ระดับสัญญาณ" เพื่อรายงานตัวได้เลย`
+        },
+        {
+          id: "join_station",
+          label: "เรียกขานขอติดต่อสื่อสารเฉพาะสถานี (ว.6)",
+          build: ({ myCall, target, polite, useV }) =>
+            `${target} จาก ${myCall} ขออนุญาต${useV ? " ว.6" : ""} ติดต่อสื่อสารด้วย${polite}${useV ? " ว.2" : ""} เปลี่ยน`,
+          followup: ({ target, polite }) =>
+            `หากเรียก 2-3 ครั้งแล้ว ${target} ยังไม่ตอบ อาจเว้นจังหวะสักครู่แล้วค่อยเรียกซ้ำ หรือแจ้งว่า "Standby" รอรับฟังครับ`
+        },
+        {
+          id: "join_repeater",
+          label: "ขอทดสอบเปิดสถานีทวนสัญญาณ (Repeater)",
+          build: ({ myCall, target, polite, useV }) =>
+            `${target} จาก ${myCall} ขออนุญาตทดสอบการเปิดสถานีทวนสัญญาณ ขอทดสอบสัญญาณ${useV ? " ว.16" : ""} มีเพื่อนสมาชิกท่านใดรับได้บ้าง${polite} เปลี่ยน`,
+          followup: ({ myCall, polite }) =>
+            `ตั้งค่า Duplex (-600 kHz) และโทน CTCSS ให้ตรงก่อนกดคีย์พูด หลังปล่อยคีย์เว้นจังหวะ 2-3 วินาที หากไม่มีผู้ตอบให้แจ้ง "Clear จาก ${myCall} 73 ${polite}"`
+        }
+      ],
+      report: [
+        {
+          id: "report_netcontrol",
+          label: "รายงานตัวทดสอบสัญญาณต่อ Net Control + อวยพรภารกิจ (QRU 73)",
+          build: ({ myCall, target, qth, signal, polite, useV }) =>
+            `${target} จาก ${myCall} ขึ้นทดสอบสัญญาณที่ QTH ${qth} รับสัญญาณท่านได้${signal} ขอให้ภารกิจของ Net Control และเพื่อนสมาชิกเป็นไปด้วยความราบรื่น${useV ? " ว.61" : ""} QRU 73 ${polite}`,
+          followup: ({ myCall, target }) =>
+            `เป็นประโยครายงานตัวที่สุภาพและครบถ้วนสำหรับรายการเช็คชื่อ (Net Check-in) โดยแจ้งทั้ง QTH ระดับสัญญาณ และกล่าวปิดท้าย QRU 73 เพื่อคืนความถี่ให้ ${target} ดำเนินการต่อ`
+        },
+        {
+          id: "report_signal_detail",
+          label: "รายงานระดับสัญญาณและตำแหน่ง QTH (ระหว่าง QSO)",
+          build: ({ myCall, target, qth, signal, polite, useV }) =>
+            `${target} จาก ${myCall} QSL รับทราบ${polite} ขณะนี้ผมอยู่ที่ QTH ${qth} รับสัญญาณของท่านได้${signal}${useV ? " ว.2" : ""} เปลี่ยน`,
+          followup: ({ target }) =>
+            `สามารถสนทนาแลกเปลี่ยนข้อมูลอุปกรณ์ สายอากาศ หรือสภาพอากาศต่อได้ แล้วส่งคีย์ให้ ${target} ด้วยคำว่า "เปลี่ยน"`
+        },
+        {
+          id: "report_check_only",
+          label: "รายงานผลสัญญาณแบบกระชับ (QTH + ว.16)",
+          build: ({ myCall, target, qth, signal, polite, useV }) =>
+            `${target} จาก ${myCall} รับสัญญาณได้${signal} จาก QTH ${qth} ขอบคุณ${useV ? " ว.61" : ""} 73 ${polite}`,
+          followup: () =>
+            `เหมาะสำหรับช่วงที่มีเพื่อนสมาชิกรอต่อคิวทดสอบสัญญาณจำนวนมาก เพื่อความกระชับและประหยัดเวลาของแม่ข่าย`
+        }
+      ],
+      reply: [
+        {
+          id: "reply_qsl",
+          label: "ตอบรับข้อความชัดเจน (QSL / ว.2)",
+          build: ({ myCall, target, signal, polite, useV }) =>
+            `${target} จาก ${myCall} QSL รับทราบข้อความชัดเจนดี${useV ? " ว.2" : ""} รับสัญญาณได้${signal} ${polite} เปลี่ยน`,
+          followup: () =>
+            `ใช้เมื่อต้องการยืนยันว่าได้รับฟังข้อความจากคู่สถานีครบถ้วนแล้ว และส่งคีย์กลับไปให้คู่สถานี`
+        },
+        {
+          id: "reply_repeat",
+          label: "สัญญาณไม่ชัด / ขอให้คู่สถานีทวนข้อความ",
+          build: ({ myCall, target, polite }) =>
+            `${target} จาก ${myCall} ขออภัย สัญญาณขาดเป็นช่วงๆ (มี QRM/QRN) รบกวนทวนข้อความอีกครั้ง${polite} เปลี่ยน`,
+          followup: () =>
+            `หากยังไม่ชัดเจนอีก สามารถขอย้ายไปช่องความถี่อื่นที่โล่งกว่า (QSY) หรือขยับตำแหน่งจุดรับ-ส่ง`
+        },
+        {
+          id: "reply_qsy",
+          label: "ขอนัดย้ายช่องความถี่ (QSY)",
+          build: ({ myCall, target, freq, polite }) =>
+            `${target} จาก ${myCall} เพื่อไม่ให้รบกวนช่องความถี่หลัก ขออนุญาต QSY ไปสนทนาที่ความถี่ ${freq} นะ${polite} เปลี่ยน`,
+          followup: ({ freq }) =>
+            `เมื่อคู่สถานีตอบตกลง QSL แล้ว จึงหมุนความถี่ไปยัง ${freq} แล้วเรียกขานกันใหม่อีกครั้ง`
+        }
+      ],
+      cq: [
+        {
+          id: "cq_general",
+          label: "เรียกขาน CQ ทั่วไป (ภาษาไทย + สากล)",
+          build: ({ myCall, freq, polite }) =>
+            `CQ CQ CQ จาก ${myCall} (${toPhonetic(myCall)}) เรียกขานเพื่อนนักวิทยุสมัครเล่นทุกสถานีที่ความถี่ ${freq} มีสถานีใดพร้อมติดต่อสื่อสารบ้าง${polite} เปลี่ยน`,
+          followup: ({ myCall, polite }) =>
+            `เว้นจังหวะฟัง 2-3 วินาที หากไม่มีผู้ตอบหลังเรียก 3 ครั้ง ให้กล่าวปิดว่า "Clear จาก ${myCall} 73 ${polite}"`
+        },
+        {
+          id: "cq_test",
+          label: "เรียกขานไม่เจาะจงสถานี เพื่อขอทดสอบสัญญาณ",
+          build: ({ myCall, qth, polite, useV }) =>
+            `ขออนุญาตใช้ความถี่ จาก ${myCall} อยู่ที่ QTH ${qth} ขอทดสอบสัญญาณ${useV ? " ว.16" : ""} มีเพื่อนสมาชิกท่านใดรับได้บ้าง${polite} เปลี่ยน`,
+          followup: ({ myCall, polite }) =>
+            `เมื่อมีเพื่อนสถานีตอบรับ ให้ขอบคุณและแจ้งระดับสัญญาณกลับไปอย่างสุภาพ`
+        }
+      ],
+      clear: [
+        {
+          id: "clear_qru73",
+          label: "ขอบคุณและจบการสนทนา (QRU 73)",
+          build: ({ myCall, target, polite, useV }) =>
+            `${target} และเพื่อนสมาชิกทุกสถานี ขอขอบคุณที่ให้ใช้ความถี่${useV ? " ว.61" : ""} QRU 73 จาก ${myCall} ${polite}`,
+          followup: () =>
+            `ใช้สำหรับปิดการสนทนาและคืนความถี่ให้สถานีอื่นใช้งานต่ออย่างสุภาพ`
+        },
+        {
+          id: "clear_qru_mission",
+          label: "จบการสนทนา + อวยพรภารกิจแม่ข่าย",
+          build: ({ myCall, target, polite, useV }) =>
+            `${target} จาก ${myCall} ขอขอบคุณสำหรับข้อมูล${useV ? " ว.61" : ""} ขอให้ภารกิจของ Net Control และเพื่อนสมาชิกเป็นไปด้วยความเรียบร้อย QRU 73 ${polite}`,
+          followup: () =>
+            `เหมาะสำหรับปิดท้ายหลังรายงานตัวหรือประสานงานกับสถานีแม่ข่ายเสร็จสิ้นแล้ว`
+        }
+      ]
+    };
+
+    // App State
+    const state = {
+      lat: 13.7563,
+      lng: 100.5018,
+      usingGps: false,
+      provinceId: "bkk",
+      radius: "50",
+      search: "",
+      modeFilter: "all",
+      selectedIndex: 0,
+      category: "join_test",
+      templateId: "join_net",
+      codeTab: "qcode"
+    };
+
+    // DOM refs
+    const provinceSelect = document.getElementById("provinceSelect");
+    const radiusSelect = document.getElementById("radiusSelect");
+    const gpsBtn = document.getElementById("gpsBtn");
+    const gpsCoordBadge = document.getElementById("gpsCoordBadge");
+    const gpsFeedback = document.getElementById("gpsFeedback");
+    const locationStatusText = document.getElementById("locationStatusText");
+    const freqSearchInput = document.getElementById("freqSearchInput");
+    const modeFilterSelect = document.getElementById("modeFilterSelect");
+    const freqTableBody = document.getElementById("freqTableBody");
+    const resultCount = document.getElementById("resultCount");
+
+    const catPills = document.getElementById("catPills");
+    const templateSelect = document.getElementById("templateSelect");
+    const myCallInput = document.getElementById("myCallInput");
+    const targetCallInput = document.getElementById("targetCallInput");
+    const selectedFreqInput = document.getElementById("selectedFreqInput");
+    const qthInput = document.getElementById("qthInput");
+    const signalLevelSelect = document.getElementById("signalLevelSelect");
+    const includeVCode = document.getElementById("includeVCode");
+
+    const scriptMetaFreq = document.getElementById("scriptMetaFreq");
+    const scriptMetaRoute = document.getElementById("scriptMetaRoute");
+    const primaryScriptBox = document.getElementById("primaryScriptBox");
+    const thaiReadBox = document.getElementById("thaiReadBox");
+    const phoneticBox = document.getElementById("phoneticBox");
+    const followupBox = document.getElementById("followupBox");
+    const copyScriptBtn = document.getElementById("copyScriptBtn");
+
+    const codeTabs = document.getElementById("codeTabs");
+    const codeGrid = document.getElementById("codeGrid");
+
+    const toggleAddFreqBtn = document.getElementById("toggleAddFreqBtn");
+    const closeAddFreqBtn = document.getElementById("closeAddFreqBtn");
+    const addFreqPanel = document.getElementById("addFreqPanel");
+    const newFreqInput = document.getElementById("newFreqInput");
+    const newCallInput = document.getElementById("newCallInput");
+    const newStationInput = document.getElementById("newStationInput");
+    const newModeSelect = document.getElementById("newModeSelect");
+    const newDetailInput = document.getElementById("newDetailInput");
+    const newProvSelect = document.getElementById("newProvSelect");
+    const saveNewFreqBtn = document.getElementById("saveNewFreqBtn");
+    const addFreqError = document.getElementById("addFreqError");
+    const storageModeNote = document.getElementById("storageModeNote");
+
+    const CUSTOM_STORAGE_KEY = "thaiham_custom_frequencies_v1";
+    const WINDOW_NAME_PREFIX = "THAIHAM_CUSTOM:";
+    let customFrequencies = [];
+
+    function hasLocalStorage() {
+      try {
+        const k = "__th_test__";
+        localStorage.setItem(k, "1");
+        localStorage.removeItem(k);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function updateStorageModeNote() {
+      if (!storageModeNote) return;
+      if (hasLocalStorage()) {
+        storageModeNote.textContent = "✓ บันทึกถาวรในเบราว์เซอร์ (ข้อมูลจะยังอยู่แม้รีเฟรชหน้าจอ)";
+        storageModeNote.style.color = "var(--signal)";
+      } else {
+        storageModeNote.textContent = "⚠ หน้าต่างพรีวิวจำกัดพื้นที่เก็บข้อมูลถาวร (ระบบจะสำรองไว้ในแท็บนี้ชั่วคราว) — หากดาวน์โหลดไฟล์ไปเปิดในเบราว์เซอร์โดยตรง ข้อมูลจะบันทึกถาวรไม่หายเมื่อรีเฟรชครับ";
+        storageModeNote.style.color = "var(--amber)";
+      }
+    }
+
+    function parseValidArray(raw) {
+      if (!raw) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function loadCustomFrequencies() {
+      // 1. localStorage
+      try {
+        const arr = parseValidArray(localStorage.getItem(CUSTOM_STORAGE_KEY));
+        if (arr) {
+          customFrequencies = arr;
+          return;
+        }
+      } catch {}
+
+      // 2. sessionStorage
+      try {
+        const arr = parseValidArray(sessionStorage.getItem(CUSTOM_STORAGE_KEY));
+        if (arr) {
+          customFrequencies = arr;
+          return;
+        }
+      } catch {}
+
+      // 3. window.name fallback (survives refresh in same tab)
+      try {
+        if (typeof window.name === "string" && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+          const arr = parseValidArray(window.name.slice(WINDOW_NAME_PREFIX.length));
+          if (arr) {
+            customFrequencies = arr;
+            return;
+          }
+        }
+      } catch {}
+
+      // 4. URL hash fallback
+      try {
+        const hash = window.location.hash || "";
+        const match = hash.match(/cf=([^&]+)/);
+        if (match && match[1]) {
+          const arr = parseValidArray(decodeURIComponent(match[1]));
+          if (arr) {
+            customFrequencies = arr;
+          }
+        }
+      } catch {}
+    }
+
+    function saveCustomFrequencies() {
+      const json = JSON.stringify(customFrequencies);
+
+      try {
+        localStorage.setItem(CUSTOM_STORAGE_KEY, json);
+      } catch {}
+
+      try {
+        sessionStorage.setItem(CUSTOM_STORAGE_KEY, json);
+      } catch {}
+
+      try {
+        window.name = WINDOW_NAME_PREFIX + json;
+      } catch {}
+
+      try {
+        if (json.length < 4000) {
+          window.location.hash = "cf=" + encodeURIComponent(json);
+        }
+      } catch {}
+    }
+
+    function getAllFrequencies() {
+      return [
+        ...customFrequencies.map((item, cIdx) => ({ ...item, isCustom: true, customIdx: cIdx })),
+        ...FREQUENCIES.map((item) => ({ ...item, isCustom: false }))
+      ];
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getProvince(id) {
+      return PROVINCES.find((p) => p.id === id) || PROVINCES[0];
+    }
+
+    function populateProvinces() {
+      provinceSelect.innerHTML = "";
+      newProvSelect.innerHTML = "";
+      PROVINCES.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.zone})`;
+        provinceSelect.appendChild(opt);
+
+        const opt2 = opt.cloneNode(true);
+        newProvSelect.appendChild(opt2);
+      });
+      provinceSelect.value = state.provinceId;
+      newProvSelect.value = state.provinceId;
+    }
+
+    function showGpsMessage(msg, type) {
+      gpsFeedback.textContent = msg;
+      gpsFeedback.className = `alert alert-${type}`;
+      gpsFeedback.classList.remove("hidden");
+    }
+
+    function updateLocationStatus() {
+      const prov = getProvince(state.provinceId);
+      if (state.usingGps) {
+        locationStatusText.textContent = `GPS: ${state.lat.toFixed(4)}, ${state.lng.toFixed(4)} (ใกล้ ${prov.name} • ${prov.zone})`;
+        gpsCoordBadge.textContent = `${state.lat.toFixed(4)}, ${state.lng.toFixed(4)}`;
+      } else {
+        locationStatusText.textContent = `พื้นที่: ${prov.name} (${prov.zone})`;
+        gpsCoordBadge.textContent = "";
+      }
+    }
+
+    function getFilteredFrequencies() {
+      const q = state.search.trim().toLowerCase();
+      const refLat = state.lat;
+      const refLng = state.lng;
+      const searchingCb = q.includes("245") || q.includes("cb") || q.includes("ช่อง");
+
+      return getAllFrequencies()
+        .map((item, idx) => {
+          const prov = getProvince(item.provinceId);
+          const distKm = item.national ? 0 : Math.round(haversineKm(refLat, refLng, prov.lat, prov.lng));
+          return { ...item, idx, provinceName: item.national ? "ทั่วประเทศ" : prov.name, zone: item.national ? "TH" : prov.zone, distKm };
+        })
+        .filter((item) => {
+          if (state.modeFilter === "all") {
+            if (item.mode === "cb" && !item.isCustom && !searchingCb) return false;
+          } else if (item.mode !== state.modeFilter) {
+            return false;
+          }
+
+          if (!item.national && !item.isCustom) {
+            if (state.radius === "province" && item.provinceId !== state.provinceId) {
+              return false;
+            }
+            if (state.radius !== "province" && state.radius !== "all") {
+              const maxKm = Number(state.radius);
+              if (item.distKm > maxKm) return false;
+            }
+          }
+
+          if (q) {
+            const hay = `${item.freq} ${item.callsign} ${item.station} ${item.provinceName} ${item.zone} ${item.detail}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.isCustom ? 1 : 0) - (a.isCustom ? 1 : 0) || a.distKm - b.distKm || a.freq.localeCompare(b.freq));
+    }
+
+    function renderFrequencyTable() {
+      const rows = getFilteredFrequencies();
+      resultCount.textContent = `${rows.length} ความถี่`;
+
+      if (rows.length === 0) {
+        freqTableBody.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                ไม่พบคลื่นความถี่ในขอบเขตนี้ ลองขยายรัศมีการค้นหาหรือเปลี่ยนคำค้นหาดูนะครับ
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      freqTableBody.innerHTML = rows
+        .map((row) => {
+          const isSelected = row.idx === state.selectedIndex;
+          let badgeClass = "mode-simplex";
+          let modeLabel = "Simplex";
+          if (row.mode === "repeater") {
+            badgeClass = "mode-repeater";
+            modeLabel = "Repeater";
+          } else if (row.mode === "aprs_emg") {
+            badgeClass = "mode-aprs";
+            modeLabel = "APRS / ฉุกเฉิน";
+          } else if (row.mode === "cb") {
+            badgeClass = "mode-cb";
+            modeLabel = "CB 245";
+          }
+          const locLabel = row.national ? "ใช้ได้ทั่วประเทศ" : `จ.${row.provinceName} (${row.zone})`;
+          const distLabel = row.national ? "ทั่วประเทศ" : (row.distKm === 0 ? "ในพื้นที่" : `~${row.distKm} กม.`);
+          return `
+            <tr data-idx="${row.idx}" class="${isSelected ? "selected" : ""}">
+              <td><span class="freq-chip">${row.freq}</span></td>
+              <td><span class="callsign-badge">${row.callsign}</span></td>
+              <td>
+                <div style="font-weight: 600; color: var(--ink);">
+                  ${row.station}
+                  ${row.isCustom ? '<span class="custom-badge">บันทึกเอง</span>' : ""}
+                </div>
+                <div style="font-size: 0.78rem; color: var(--muted);">${locLabel}</div>
+              </td>
+              <td>
+                <span class="mode-badge ${badgeClass}">${modeLabel}</span>
+                <div style="font-size: 0.76rem; color: var(--muted); margin-top: 3px;">${row.detail}</div>
+              </td>
+              <td class="dist-text">
+                <div>${distLabel}</div>
+                ${row.isCustom ? `<button type="button" class="del-row-btn" data-del="${row.customIdx}">ลบ</button>` : ""}
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      freqTableBody.querySelectorAll("button[data-del]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const cIdx = Number(btn.getAttribute("data-del"));
+          customFrequencies.splice(cIdx, 1);
+          saveCustomFrequencies();
+          state.selectedIndex = 0;
+          renderFrequencyTable();
+        });
+      });
+
+      freqTableBody.querySelectorAll("tr[data-idx]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const idx = Number(tr.getAttribute("data-idx"));
+          selectFrequencyItem(idx);
+        });
+      });
+    }
+
+    function selectFrequencyItem(idx) {
+      const all = getAllFrequencies();
+      const item = all[idx];
+      if (!item) return;
+      state.selectedIndex = idx;
+
+      if (item.callsign && item.callsign !== "—") {
+        targetCallInput.value = item.callsign;
+      } else {
+        targetCallInput.value = "";
+        setCategory("cq");
+      }
+
+      selectedFreqInput.value = item.mode === "repeater"
+        ? `${item.freq} MHz (${item.detail})`
+        : `${item.freq} MHz`;
+
+      renderFrequencyTable();
+      renderScript();
+    }
+
+    function toPhonetic(callsign) {
+      const clean = callsign.trim().toUpperCase();
+      if (!clean) return "—";
+      return clean
+        .split("")
+        .map((ch) => NATO_PHONETIC[ch] || ch)
+        .join(" ");
+    }
+
+    function callsignToThaiRead(callsign) {
+      const clean = callsign.trim().toUpperCase();
+      if (!clean) return "";
+      return clean
+        .split("")
+        .map((ch) => THAI_CHAR_READ[ch] || ch)
+        .join("-");
+    }
+
+    function toThaiReading(script, myCall, targetCall) {
+      let out = script;
+      if (myCall && !myCall.startsWith("[")) {
+        out = out.split(myCall).join(callsignToThaiRead(myCall));
+      }
+      if (targetCall && !targetCall.startsWith("[")) {
+        out = out.split(targetCall).join(callsignToThaiRead(targetCall));
+      }
+      const replacements = [
+        [/Net Control/gi, "เน็ต-คอน-โทรล"],
+        [/QRU\s*73/g, "คิว-อาร์-ยู เจ็ด-สาม"],
+        [/QRU/g, "คิว-อาร์-ยู"],
+        [/QTH/g, "คิว-ที-เอช"],
+        [/QSL/g, "คิว-เอส-แอล"],
+        [/QSY/g, "คิว-เอส-วาย"],
+        [/QRM\/QRN/g, "คิว-อาร์-เอ็ม หรือ คิว-อาร์-เอ็น"],
+        [/QRM/g, "คิว-อาร์-เอ็ม"],
+        [/QRN/g, "คิว-อาร์-เอ็น"],
+        [/CQ/g, "ซี-คิว"],
+        [/Clear/gi, "เคลียร์"],
+        [/73/g, "เจ็ด-สาม"],
+        [/ว\.16/g, "วอ-สิบ-หก"],
+        [/ว\.61/g, "วอ-หก-สิบ-เอ็ด"],
+        [/ว\.6/g, "วอ-หก"],
+        [/ว\.2/g, "วอ-สอง"],
+        [/MHz/gi, "เมกะเฮิรตซ์"]
+      ];
+      replacements.forEach(([regex, thai]) => {
+        out = out.replace(regex, thai);
+      });
+      return out;
+    }
+
+    function getPoliteWord() {
+      const checked = document.querySelector('input[name="politeWord"]:checked');
+      return checked ? checked.value : "ครับ";
+    }
+
+    function setCategory(cat) {
+      if (!SCRIPT_CATEGORIES[cat]) return;
+      state.category = cat;
+      catPills.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-cat") === cat);
+      });
+      populateTemplates();
+    }
+
+    function populateTemplates() {
+      const list = SCRIPT_CATEGORIES[state.category] || [];
+      templateSelect.innerHTML = "";
+      list.forEach((tpl) => {
+        const opt = document.createElement("option");
+        opt.value = tpl.id;
+        opt.textContent = tpl.label;
+        templateSelect.appendChild(opt);
+      });
+      if (list.length > 0) {
+        state.templateId = list[0].id;
+        templateSelect.value = state.templateId;
+      }
+      renderScript();
+    }
+
+    function renderScript() {
+      const myCall = myCallInput.value.trim().toUpperCase() || "[นามเรียกขานของคุณ]";
+      const targetCall = targetCallInput.value.trim().toUpperCase();
+      const targetDisplay = targetCall || "เพื่อนสมาชิก / Net Control";
+      const freqText = selectedFreqInput.value.trim() || "ความถี่ที่เลือก";
+      const qthText = qthInput.value.trim() || "[ระบุตำแหน่ง QTH]";
+      const signalText = signalLevelSelect.value;
+      const polite = getPoliteWord();
+      const useV = includeVCode.checked;
+
+      const list = SCRIPT_CATEGORIES[state.category] || [];
+      const tpl = list.find((t) => t.id === state.templateId) || list[0];
+
+      scriptMetaFreq.textContent = freqText;
+      scriptMetaRoute.textContent = state.category === "cq" || !targetCall
+        ? `${myCall} → CQ (ทุกสถานี)`
+        : `${myCall} → ${targetCall}`;
+
+      const ctx = {
+        myCall,
+        target: targetDisplay,
+        freq: freqText.split(" ")[0] + " MHz",
+        qth: qthText,
+        signal: signalText,
+        polite,
+        useV
+      };
+
+      const mainScript = tpl ? tpl.build(ctx) : "";
+      const followupScript = tpl ? tpl.followup(ctx) : "";
+
+      primaryScriptBox.textContent = mainScript;
+      thaiReadBox.textContent = toThaiReading(mainScript, myCall, targetCall);
+      followupBox.textContent = followupScript;
+
+      const myPhonetic = `${myCall}: ${toPhonetic(myCall)}`;
+      const targetPhonetic = targetCall ? ` | ${targetCall}: ${toPhonetic(targetCall)}` : "";
+      phoneticBox.textContent = myPhonetic + targetPhonetic;
+    }
+
+    function renderCodeReference() {
+      const items = state.codeTab === "qcode" ? Q_CODES : V_CODES;
+      codeGrid.innerHTML = items
+        .map(
+          (item) => `
+          <div class="code-item">
+            <div class="code-item-head">
+              <span class="code-key">${item.code}</span>
+              <span class="code-read">อ่านว่า: ${item.read}</span>
+            </div>
+            <div class="code-desc">${item.desc}</div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // Event Listeners
+    gpsBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showGpsMessage("เบราว์เซอร์นี้ไม่รองรับการจับพิกัด GPS กรุณาเลือกจังหวัดด้วยตนเอง", "error");
+        return;
+      }
+      showGpsMessage("กำลังจับสัญญาณพิกัด GPS...", "info");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.lat = pos.coords.latitude;
+          state.lng = pos.coords.longitude;
+          state.usingGps = true;
+
+          // Find nearest province
+          let nearest = PROVINCES[0];
+          let minD = Infinity;
+          PROVINCES.forEach((p) => {
+            const d = haversineKm(state.lat, state.lng, p.lat, p.lng);
+            if (d < minD) {
+              minD = d;
+              nearest = p;
+            }
+          });
+          state.provinceId = nearest.id;
+          provinceSelect.value = nearest.id;
+
+          updateLocationStatus();
+          renderFrequencyTable();
+          showGpsMessage(`จับพิกัดสำเร็จ! ตำแหน่งใกล้เคียง: จ.${nearest.name} (${nearest.zone})`, "success");
+        },
+        () => {
+          showGpsMessage("ไม่สามารถเข้าถึงพิกัด GPS ได้ (อาจถูกปิดกั้นสิทธิ์) กรุณาเลือกจังหวัดด้วยตนเองด้านล่าง", "error");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    provinceSelect.addEventListener("change", () => {
+      const prov = getProvince(provinceSelect.value);
+      state.provinceId = prov.id;
+      state.lat = prov.lat;
+      state.lng = prov.lng;
+      state.usingGps = false;
+      gpsFeedback.classList.add("hidden");
+      updateLocationStatus();
+      renderFrequencyTable();
+    });
+
+    radiusSelect.addEventListener("change", () => {
+      state.radius = radiusSelect.value;
+      renderFrequencyTable();
+    });
+
+    freqSearchInput.addEventListener("input", () => {
+      state.search = freqSearchInput.value;
+      renderFrequencyTable();
+    });
+
+    modeFilterSelect.addEventListener("change", () => {
+      state.modeFilter = modeFilterSelect.value;
+      renderFrequencyTable();
+    });
+
+    catPills.querySelectorAll(".cat-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setCategory(btn.getAttribute("data-cat"));
+      });
+    });
+
+    templateSelect.addEventListener("change", () => {
+      state.templateId = templateSelect.value;
+      renderScript();
+    });
+
+    codeTabs.querySelectorAll(".code-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.codeTab = tab.getAttribute("data-codetab");
+        codeTabs.querySelectorAll(".code-tab").forEach((t) => {
+          t.classList.toggle("active", t === tab);
+        });
+        renderCodeReference();
+      });
+    });
+
+    [myCallInput, targetCallInput, selectedFreqInput, qthInput, signalLevelSelect, includeVCode].forEach((el) => {
+      el.addEventListener("input", renderScript);
+      el.addEventListener("change", renderScript);
+    });
+
+    document.querySelectorAll('input[name="politeWord"]').forEach((radio) => {
+      radio.addEventListener("change", renderScript);
+    });
+
+    copyScriptBtn.addEventListener("click", async () => {
+      const text = primaryScriptBox.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = copyScriptBtn.textContent;
+        copyScriptBtn.textContent = "คัดลอกแล้ว ✓";
+        setTimeout(() => {
+          copyScriptBtn.textContent = orig;
+        }, 1600);
+      } catch {
+        // Fallback selection
+        const range = document.createRange();
+        range.selectNodeContents(primaryScriptBox);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        copyScriptBtn.textContent = "เลือกข้อความแล้ว";
+        setTimeout(() => {
+          copyScriptBtn.textContent = "คัดลอกคำพูด";
+        }, 1600);
+      }
+    });
+
+    toggleAddFreqBtn.addEventListener("click", () => {
+      addFreqPanel.classList.toggle("hidden");
+      addFreqError.classList.add("hidden");
+      if (!addFreqPanel.classList.contains("hidden")) {
+        newProvSelect.value = state.provinceId;
+        newFreqInput.focus();
+      }
+    });
+
+    closeAddFreqBtn.addEventListener("click", () => {
+      addFreqPanel.classList.add("hidden");
+      addFreqError.classList.add("hidden");
+    });
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    saveNewFreqBtn.addEventListener("click", () => {
+      const freq = newFreqInput.value.trim().replace(/\s*mhz$/i, "");
+      const callsign = newCallInput.value.trim().toUpperCase() || "—";
+      const station = newStationInput.value.trim();
+      const mode = newModeSelect.value;
+      const detail = newDetailInput.value.trim() || (mode === "repeater" ? "DUP -600" : "Simplex");
+      const provinceId = newProvSelect.value || state.provinceId;
+
+      if (!freq || !/^\d+(\.\d+)?$/.test(freq)) {
+        addFreqError.textContent = "กรุณากรอกความถี่เป็นตัวเลขให้ถูกต้อง (เช่น 144.5250)";
+        addFreqError.classList.remove("hidden");
+        return;
+      }
+      if (!station) {
+        addFreqError.textContent = "กรุณากรอกชื่อสถานี ชมรม หรือหมายเหตุ";
+        addFreqError.classList.remove("hidden");
+        return;
+      }
+
+      addFreqError.classList.add("hidden");
+      customFrequencies.unshift({
+        freq: escHtml(freq),
+        callsign: escHtml(callsign),
+        station: escHtml(station),
+        provinceId,
+        mode,
+        detail: escHtml(detail)
+      });
+      saveCustomFrequencies();
+
+      newFreqInput.value = "";
+      newCallInput.value = "";
+      newStationInput.value = "";
+      newDetailInput.value = "";
+      addFreqPanel.classList.add("hidden");
+
+      state.selectedIndex = 0;
+      selectFrequencyItem(0);
+    });
+
+    // --- Dark Mode ---
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const THEME_KEY = "thaiham_theme_v1";
+
+    function applyTheme(dark) {
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      themeIcon.textContent = dark ? "☀️" : "🌙";
+      themeLabel.textContent = dark ? "โหมดสว่าง" : "โหมดกลางคืน";
+      try {
+        localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+      } catch {}
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      applyTheme(!isDark);
+    });
+
+    try {
+      if (localStorage.getItem(THEME_KEY) === "dark") {
+        applyTheme(true);
+      }
+    } catch {}
+
+    // --- Download App (Standalone HTML) ---
+    const downloadAppBtn = document.getElementById("downloadAppBtn");
+    downloadAppBtn.addEventListener("click", () => {
+      const htmlContent = "<!doctype html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "thaiham-qso-finder.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // --- Text-to-Speech (ฟังเสียงตัวอย่าง) ---
+    const speakScriptBtn = document.getElementById("speakScriptBtn");
+    speakScriptBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in window)) {
+        speakScriptBtn.textContent = "ไม่รองรับเสียง";
+        setTimeout(() => { speakScriptBtn.textContent = "🔊 ฟังเสียง"; }, 1800);
+        return;
+      }
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        speakScriptBtn.textContent = "🔊 ฟังเสียง";
+        return;
+      }
+      const textToRead = thaiReadBox.textContent || primaryScriptBox.textContent;
+      const utter = new SpeechSynthesisUtterance(textToRead);
+      utter.lang = "th-TH";
+      utter.rate = 0.95;
+      utter.onend = () => { speakScriptBtn.textContent = "🔊 ฟังเสียง"; };
+      utter.onerror = () => { speakScriptBtn.textContent = "🔊 ฟังเสียง"; };
+      speakScriptBtn.textContent = "⏹ หยุดเสียง";
+      window.speechSynthesis.speak(utter);
+    });
+
+    // --- QSO Logbook & Column 3 Tabs ---
+    const col3Tabs = document.getElementById("col3Tabs");
+    const col3CodesView = document.getElementById("col3CodesView");
+    const col3LogView = document.getElementById("col3LogView");
+    const saveLogBtn = document.getElementById("saveLogBtn");
+    const logSearchInput = document.getElementById("logSearchInput");
+    const clearLogBtn = document.getElementById("clearLogBtn");
+    const logList = document.getElementById("logList");
+    const logCountBadge = document.getElementById("logCountBadge");
+
+    const LOG_STORAGE_KEY = "thaiham_qso_logs_v1";
+    const LOG_WIN_PREFIX = "THAIHAM_LOGS:";
+    let qsoLogs = [];
+
+    function loadQsoLogs() {
+      try {
+        const arr = parseValidArray(localStorage.getItem(LOG_STORAGE_KEY));
+        if (arr) { qsoLogs = arr; return; }
+      } catch {}
+      try {
+        const arr = parseValidArray(sessionStorage.getItem(LOG_STORAGE_KEY));
+        if (arr) { qsoLogs = arr; return; }
+      } catch {}
+      try {
+        if (typeof window.name === "string" && window.name.includes(LOG_WIN_PREFIX)) {
+          const part = window.name.split(LOG_WIN_PREFIX)[1];
+          const arr = parseValidArray(part);
+          if (arr) { qsoLogs = arr; }
+        }
+      } catch {}
+    }
+
+    function saveQsoLogs() {
+      const json = JSON.stringify(qsoLogs);
+      try { localStorage.setItem(LOG_STORAGE_KEY, json); } catch {}
+      try { sessionStorage.setItem(LOG_STORAGE_KEY, json); } catch {}
+    }
+
+    function switchCol3Tab(tabName) {
+      col3Tabs.querySelectorAll(".col3-tab").forEach((t) => {
+        t.classList.toggle("active", t.getAttribute("data-col3") === tabName);
+      });
+      if (tabName === "codes") {
+        col3CodesView.classList.remove("hidden");
+        col3LogView.classList.add("hidden");
+      } else {
+        col3CodesView.classList.add("hidden");
+        col3LogView.classList.remove("hidden");
+      }
+    }
+
+    function renderQsoLogs() {
+      logCountBadge.textContent = String(qsoLogs.length);
+      const q = (logSearchInput.value || "").trim().toLowerCase();
+      const filtered = qsoLogs
+        .map((item, idx) => ({ ...item, idx }))
+        .filter((item) => {
+          if (!q) return true;
+          return `${item.target} ${item.myCall} ${item.freq} ${item.qth} ${item.signal}`.toLowerCase().includes(q);
+        });
+
+      if (filtered.length === 0) {
+        logList.innerHTML = `
+          <div class="empty-state" style="padding: 24px 12px;">
+            ${qsoLogs.length === 0 ? 'ยังไม่มีประวัติการติดต่อ กดปุ่ม "📝 บันทึก Log" ในกล่องคำพูดเพื่อจดบันทึกได้เลย' : "ไม่พบบันทึกที่ค้นหา"}
+          </div>
+        `;
+        return;
+      }
+
+      logList.innerHTML = filtered
+        .map((item) => `
+          <div class="log-item">
+            <div class="log-item-top">
+              <div>
+                <span class="callsign-badge">${escHtml(item.target || "CQ")}</span>
+                <span class="freq-chip" style="font-size: 0.8rem; margin-left: 4px;">${escHtml(item.freq)}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="log-time">${escHtml(item.time)}</span>
+                <button type="button" class="del-row-btn" data-dellog="${item.idx}" style="margin-top: 0;">ลบ</button>
+              </div>
+            </div>
+            <div class="log-meta">
+              <div><strong>ผู้เรียก:</strong> ${escHtml(item.myCall)} | <strong>สัญญาณ:</strong> ${escHtml(item.signal)}</div>
+              <div><strong>QTH:</strong> ${escHtml(item.qth)}</div>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      logList.querySelectorAll("button[data-dellog]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-dellog"));
+          qsoLogs.splice(i, 1);
+          saveQsoLogs();
+          renderQsoLogs();
+        });
+      });
+    }
+
+    col3Tabs.querySelectorAll(".col3-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        switchCol3Tab(tab.getAttribute("data-col3"));
+      });
+    });
+
+    logSearchInput.addEventListener("input", renderQsoLogs);
+
+    clearLogBtn.addEventListener("click", () => {
+      if (qsoLogs.length === 0) return;
+      qsoLogs = [];
+      saveQsoLogs();
+      renderQsoLogs();
+    });
+
+    saveLogBtn.addEventListener("click", () => {
+      const now = new Date();
+      const timeStr = now.toLocaleString("th-TH", {
+        day: "2-digit", month: "2-digit", year: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      });
+      qsoLogs.unshift({
+        time: timeStr,
+        myCall: myCallInput.value.trim().toUpperCase() || "—",
+        target: targetCallInput.value.trim().toUpperCase() || "CQ",
+        freq: selectedFreqInput.value.trim() || "—",
+        qth: qthInput.value.trim() || "—",
+        signal: signalLevelSelect.value
+      });
+      saveQsoLogs();
+      renderQsoLogs();
+      switchCol3Tab("logbook");
+      const orig = saveLogBtn.textContent;
+      saveLogBtn.textContent = "บันทึกแล้ว ✓";
+      setTimeout(() => { saveLogBtn.textContent = orig; }, 1400);
+    });
+
+    // Initialize
+    loadCustomFrequencies();
+    loadQsoLogs();
+    updateStorageModeNote();
+    populateProvinces();
+    updateLocationStatus();
+    renderFrequencyTable();
+    populateTemplates();
+    renderCodeReference();
+    renderQsoLogs();
+  </script>
+</body>
+</html>
